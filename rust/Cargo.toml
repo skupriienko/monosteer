@@ -1,0 +1,15 @@
+[package]
+name = "monosteer_core"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Pure Safe Rust sparse-feature steering, Gram-Schmidt orthogonalization, and MDL density worker for monosteer."
+
+[lib]
+name = "monosteer_core"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "monosteer-worker"
+path = "src/main.rs"
