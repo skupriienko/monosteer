@@ -36,7 +36,7 @@ from .via_negativa import (
     measure_patch,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 BWI_LINEAGE: dict[str, dict[str, str]] = {
     "prototype": {"id": "PROTO-V49-03", "package": "monosteer", "version": __version__},
