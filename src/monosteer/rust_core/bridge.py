@@ -101,9 +101,7 @@ def top_k_relu_py(scores: Sequence[float], k: int) -> list[float]:
     if not scores or k <= 0:
         return [0.0] * len(scores)
     positives = [
-        (idx, float(val))
-        for idx, val in enumerate(scores)
-        if math.isfinite(val) and val > 0.0
+        (idx, float(val)) for idx, val in enumerate(scores) if math.isfinite(val) and val > 0.0
     ]
     positives.sort(key=lambda item: (-item[1], item[0]))
     out = [0.0] * len(scores)
@@ -152,7 +150,9 @@ def cosine_similarity(a: Sequence[float], b: Sequence[float], use_rust: bool = T
     return cosine_similarity_py(a, b)
 
 
-def cosine_drift(a: Sequence[float], b: Sequence[float], use_rust: bool = True) -> tuple[float, float, str]:
+def cosine_drift(
+    a: Sequence[float], b: Sequence[float], use_rust: bool = True
+) -> tuple[float, float, str]:
     """Return `(similarity, drift, backend)` via Rust worker or Python fallback."""
     if use_rust:
         res = _call_worker({"op": "cosine_drift", "a": list(a), "b": list(b)})
@@ -222,7 +222,9 @@ def mdl_density_py(functional: int, structural: int, branches: int) -> float:
     return functional / denom
 
 
-def mdl_density(functional: int, structural: int, branches: int, use_rust: bool = True) -> tuple[float, str]:
+def mdl_density(
+    functional: int, structural: int, branches: int, use_rust: bool = True
+) -> tuple[float, str]:
     """Compute MDL functional density via Rust worker or Python fallback."""
     if use_rust:
         res = _call_worker(

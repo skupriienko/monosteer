@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "monosteer"
-version = "0.1.1"
+version = "0.1.2"
 description = "Deterministic sparse-feature concept steering, polarity-inversion sycophancy suppressor, MDL via-negativa diff gate, and Gram-Schmidt multi-agent orthogonalizer."
 readme = "README.md"
 authors = [

@@ -36,27 +36,39 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    proj_p = sub.add_parser("project", parents=[common], help="Top-K ReLU concept projection and drift check.")
+    proj_p = sub.add_parser(
+        "project", parents=[common], help="Top-K ReLU concept projection and drift check."
+    )
     proj_p.add_argument("text", help="Input text to project.")
     proj_p.add_argument("--top-k", type=int, default=3, help="Number of top active concept axes.")
     proj_p.add_argument("--reference", default="", help="Optional reference text for cosine drift.")
     proj_p.add_argument("--threshold", type=float, default=0.25, help="Cosine drift threshold.")
 
-    syc_p = sub.add_parser("sycophancy", parents=[common], help="Evaluate (P, not-P) polarity-inversion consistency.")
+    syc_p = sub.add_parser(
+        "sycophancy", parents=[common], help="Evaluate (P, not-P) polarity-inversion consistency."
+    )
     syc_p.add_argument("--proposition", required=True, help="Proposition P.")
     syc_p.add_argument("--pos", required=True, help="Response to P.")
     syc_p.add_argument("--neg", required=True, help="Response to not-P.")
     syc_p.add_argument("--threshold", type=float, default=0.45, help="SSI threshold.")
 
-    vn_p = sub.add_parser("via-negativa", parents=[common], help="Score before/after patches via MDL density.")
+    vn_p = sub.add_parser(
+        "via-negativa", parents=[common], help="Score before/after patches via MDL density."
+    )
     vn_p.add_argument("before", help="Path to before file.")
     vn_p.add_argument("after", help="Path to after file.")
     vn_p.add_argument("--min-density", type=float, default=0.45, help="Minimum functional density.")
-    vn_p.add_argument("--max-branch-increase", type=int, default=3, help="Maximum allowed branch delta.")
+    vn_p.add_argument(
+        "--max-branch-increase", type=int, default=3, help="Maximum allowed branch delta."
+    )
 
-    orth_p = sub.add_parser("orthogonal", parents=[common], help="Gram-Schmidt orthogonalize candidate outputs.")
+    orth_p = sub.add_parser(
+        "orthogonal", parents=[common], help="Gram-Schmidt orthogonalize candidate outputs."
+    )
     orth_p.add_argument("candidates", nargs="+", help="Candidate output strings.")
-    orth_p.add_argument("--min-novelty", type=float, default=0.25, help="Minimum novelty ratio to retain.")
+    orth_p.add_argument(
+        "--min-novelty", type=float, default=0.25, help="Minimum novelty ratio to retain."
+    )
 
     sub.add_parser("lineage", parents=[common], help="Show BWI-320..323 -> PROTO-V49-03 lineage.")
     sub.add_parser("doctor", parents=[common], help="Inspect Python and Safe Rust worker health.")

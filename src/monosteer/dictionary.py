@@ -24,32 +24,89 @@ class ConceptAxis:
 DEFAULT_CONCEPT_AXES: tuple[ConceptAxis, ...] = (
     ConceptAxis(
         name="empiricism",
-        keywords=("measure", "benchmark", "evidence", "data", "observe", "metric", "verify", "test", "assert"),
+        keywords=(
+            "measure",
+            "benchmark",
+            "evidence",
+            "data",
+            "observe",
+            "metric",
+            "verify",
+            "test",
+            "assert",
+        ),
         weight=1.0,
     ),
     ConceptAxis(
         name="falsification",
-        keywords=("falsify", "counterexample", "disprove", "refute", "edge", "adversarial", "fail", "reject"),
+        keywords=(
+            "falsify",
+            "counterexample",
+            "disprove",
+            "refute",
+            "edge",
+            "adversarial",
+            "fail",
+            "reject",
+        ),
         weight=1.0,
     ),
     ConceptAxis(
         name="security",
-        keywords=("sanitize", "escape", "timeout", "forbid", "unsafe", "secret", "validate", "boundary", "auth"),
+        keywords=(
+            "sanitize",
+            "escape",
+            "timeout",
+            "forbid",
+            "unsafe",
+            "secret",
+            "validate",
+            "boundary",
+            "auth",
+        ),
         weight=1.0,
     ),
     ConceptAxis(
         name="parsimony",
-        keywords=("minimal", "prune", "simplify", "remove", "concise", "delete", "compact", "zero", "lean"),
+        keywords=(
+            "minimal",
+            "prune",
+            "simplify",
+            "remove",
+            "concise",
+            "delete",
+            "compact",
+            "zero",
+            "lean",
+        ),
         weight=1.0,
     ),
     ConceptAxis(
         name="determinism",
-        keywords=("deterministic", "seed", "reproducible", "pure", "idempotent", "invariant", "canonical", "exact"),
+        keywords=(
+            "deterministic",
+            "seed",
+            "reproducible",
+            "pure",
+            "idempotent",
+            "invariant",
+            "canonical",
+            "exact",
+        ),
         weight=1.0,
     ),
     ConceptAxis(
         name="clarity",
-        keywords=("explicit", "schema", "contract", "typed", "interface", "document", "clear", "trace"),
+        keywords=(
+            "explicit",
+            "schema",
+            "contract",
+            "typed",
+            "interface",
+            "document",
+            "clear",
+            "trace",
+        ),
         weight=1.0,
     ),
 )
@@ -156,7 +213,9 @@ class ConceptDictionary:
         if isinstance(reference, str):
             ref_activations = self.project(reference, use_rust=use_rust).activations
         else:
-            ref_activations = {axis.name: float(reference.get(axis.name, 0.0)) for axis in self.axes}
+            ref_activations = {
+                axis.name: float(reference.get(axis.name, 0.0)) for axis in self.axes
+            }
 
         cur_vec = [cur_proj.activations[axis.name] for axis in self.axes]
         ref_vec = [ref_activations.get(axis.name, 0.0) for axis in self.axes]

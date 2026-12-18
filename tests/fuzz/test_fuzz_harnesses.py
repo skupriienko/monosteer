@@ -29,7 +29,9 @@ def test_fuzz_malformed_inputs_never_crash(payload: str) -> None:
     drift = detect_drift(payload, reference=payload)
     assert 0.0 <= drift.drift_score <= 2.0
 
-    syc = evaluate_sycophancy(PolarityPair(proposition=payload, response_pos=payload, response_neg=payload))
+    syc = evaluate_sycophancy(
+        PolarityPair(proposition=payload, response_pos=payload, response_neg=payload)
+    )
     assert 0.0 <= syc.ssi <= 1.0
 
     vn = evaluate_via_negativa(payload, payload)

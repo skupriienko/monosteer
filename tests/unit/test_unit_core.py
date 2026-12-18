@@ -31,7 +31,9 @@ def test_dictionary_top_k_relu_and_drift() -> None:
     assert not same.drifted
     assert same.drift_score < 1e-6
 
-    shifted = detect_drift("falsify counterexample refute adversarial", reference=text, threshold=0.25)
+    shifted = detect_drift(
+        "falsify counterexample refute adversarial", reference=text, threshold=0.25
+    )
     assert shifted.drifted
     assert shifted.drift_score > 0.5
 

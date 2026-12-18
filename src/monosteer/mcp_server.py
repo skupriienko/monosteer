@@ -181,18 +181,18 @@ def run_self_test() -> dict[str, Any]:
         }
     )
     tools_count = len(list_resp.get("result", {}).get("tools", []))
-    ok = (
-        "result" in init_resp
-        and tools_count == len(MCP_TOOLS)
-        and "result" in call_resp
-    )
+    ok = "result" in init_resp and tools_count == len(MCP_TOOLS) and "result" in call_resp
     return {"ok": ok, "tools_count": tools_count, "server": "monosteer", "version": __version__}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run Stdio JSON-RPC 2.0 MCP server loop or --self-test."""
-    parser = argparse.ArgumentParser(prog="monosteer-mcp", description="Stdio MCP server for monosteer.")
-    parser.add_argument("--self-test", action="store_true", help="Run JSON-RPC 2.0 self-test and exit.")
+    parser = argparse.ArgumentParser(
+        prog="monosteer-mcp", description="Stdio MCP server for monosteer."
+    )
+    parser.add_argument(
+        "--self-test", action="store_true", help="Run JSON-RPC 2.0 self-test and exit."
+    )
     args = parser.parse_args(argv)
 
     if args.self_test:

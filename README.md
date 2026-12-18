@@ -52,3 +52,8 @@ monosteer-mcp --self-test
 - Specification: [spec.md](spec.md)
 - Example: [examples/quickstart.py](examples/quickstart.py)
 - License: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE))
+
+## When NOT to Use
+
+- Do **not** use `monosteer` for full LLM weight fine-tuning or gradient-based RLHF training.
+- Do **not** use `monosteer` when you only need simple regex keyword filtering without vector/concept-dictionary steering.

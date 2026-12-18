@@ -12,7 +12,11 @@ from monosteer.rust_core import (
 
 
 @given(
-    st.lists(st.floats(min_value=-100.0, max_value=100.0, allow_nan=False, allow_infinity=False), min_size=1, max_size=12),
+    st.lists(
+        st.floats(min_value=-100.0, max_value=100.0, allow_nan=False, allow_infinity=False),
+        min_size=1,
+        max_size=12,
+    ),
     st.integers(min_value=1, max_value=6),
 )
 def test_rust_python_top_k_relu_parity(scores: list[float], k: int) -> None:
@@ -24,8 +28,16 @@ def test_rust_python_top_k_relu_parity(scores: list[float], k: int) -> None:
 
 
 @given(
-    st.lists(st.floats(min_value=-50.0, max_value=50.0, allow_nan=False, allow_infinity=False), min_size=2, max_size=8),
-    st.lists(st.floats(min_value=-50.0, max_value=50.0, allow_nan=False, allow_infinity=False), min_size=2, max_size=8),
+    st.lists(
+        st.floats(min_value=-50.0, max_value=50.0, allow_nan=False, allow_infinity=False),
+        min_size=2,
+        max_size=8,
+    ),
+    st.lists(
+        st.floats(min_value=-50.0, max_value=50.0, allow_nan=False, allow_infinity=False),
+        min_size=2,
+        max_size=8,
+    ),
 )
 def test_rust_python_cosine_drift_parity(a: list[float], b: list[float]) -> None:
     r_sim, r_drift, _ = cosine_drift(a, b, use_rust=True)
@@ -47,7 +59,11 @@ def test_rust_python_mdl_density_parity(f: int, s: int, b: int) -> None:
 
 @given(
     st.lists(
-        st.lists(st.floats(min_value=-20.0, max_value=20.0, allow_nan=False, allow_infinity=False), min_size=3, max_size=5),
+        st.lists(
+            st.floats(min_value=-20.0, max_value=20.0, allow_nan=False, allow_infinity=False),
+            min_size=3,
+            max_size=5,
+        ),
         min_size=1,
         max_size=4,
     )

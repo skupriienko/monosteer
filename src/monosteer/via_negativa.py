@@ -10,7 +10,9 @@ from typing import Any
 from .rust_core import mdl_density
 
 _WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|[0-9]+|==|!=|<=|>=|->|[+\-*/=<>]")
-_BRANCH_KEYWORDS = frozenset({"if", "elif", "else", "for", "while", "try", "except", "match", "case", "with"})
+_BRANCH_KEYWORDS = frozenset(
+    {"if", "elif", "else", "for", "while", "try", "except", "match", "case", "with"}
+)
 _STRUCTURAL_KEYWORDS = frozenset(
     {
         "pass",
@@ -133,9 +135,7 @@ def evaluate_via_negativa(
             f"Functional density {after.functional_density:.3f} below floor {min_density:.3f}."
         )
     if branch_delta > max_branch_increase:
-        reasons.append(
-            f"Branch count increased by +{branch_delta} (limit +{max_branch_increase})."
-        )
+        reasons.append(f"Branch count increased by +{branch_delta} (limit +{max_branch_increase}).")
     if bloat_delta > 0.0 and density_delta < -0.10:
         reasons.append(
             f"MDL bit-cost grew (+{bloat_delta:.1f}) while functional density dropped ({density_delta:+.3f})."
