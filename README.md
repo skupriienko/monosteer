@@ -67,12 +67,14 @@ cargo build --release -j 2 --manifest-path rust/Cargo.toml
 
 ## Competitive Comparison Matrix
 
-| Dimension | LLM-as-a-Judge Sidecars | Regex Filters | `monosteer` |
-| :--- | :--- | :--- | :--- |
-| Deterministic & Offline | No | Yes | Yes |
-| Sycophancy + Concept Steering | Costly / stochastic | No | Yes (`Mono-Clamp`, `Sycophancy-Brake`) |
-| Safe Rust Zero-Crate Worker | No | No | Yes (`monosteer-worker`) |
-| Runtime Dependencies | API keys / SDKs | Zero | Zero |
+| Dimension | `TransformerLens` | `steering-vectors` | `RepE` Toolkits | LLM-as-a-Judge | `monosteer` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Deterministic & Offline | Yes (PyTorch) | Yes (PyTorch) | Yes (PyTorch) | No (API/stochastic) | Yes |
+| Sycophancy Polarity Suppression | Research hooks | Manual pairs | PCA vectors | Prompted | Yes (`Sycophancy-Brake`) |
+| MDL Via-Negativa Diff Gate | No | No | No | No | Yes (`Via-Negativa-Diff`) |
+| Gram-Schmidt Agent Orthogonalizer | No | No | No | No | Yes (`Cliche-Orthogonalizer`) |
+| Safe Rust Zero-Crate Worker | No | No | No | No | Yes (`monosteer-worker`) |
+| Runtime Dependencies | PyTorch/GPU | HuggingFace/PyTorch | PyTorch/GPU | API keys/SDKs | Zero |
 
 See [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md).
 

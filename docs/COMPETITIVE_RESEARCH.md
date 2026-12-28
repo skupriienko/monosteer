@@ -1,94 +1,130 @@
-# Competitive Research — `monosteer`
+# Competitive Research: monosteer
 
-## Executive Summary
+**Document Type:** Activation Steering, RepE & Agent Drift Control Analysis  
+**Target System:** `monosteer` — zero-dependency Python (`>=3.10`) + `#![forbid(unsafe_code)]` Rust suite providing sparse-feature concept steering (`CAP-320`), polarity-inversion sycophancy suppression (`CAP-321`), MDL via-negativa diff gating (`CAP-322`), and Gram-Schmidt multi-agent orthogonalization (`CAP-323`).
 
-`monosteer` (oss track) provides a deterministic, local-first CLI and programmatic verification layer focused on fast CI/CD feedback, repeatable exit codes, and transparent rule logic. Most alternatives split across ad-hoc shell scripts (fast but brittle), heavyweight SaaS platforms (feature-rich but opaque and recurring-cost), or general-purpose libraries that require teams to assemble their own validation gates.
+---
 
-## Key Research Findings
+## 1. Executive Summary
 
-1. **Shift-Left CI Gates Outperform Post-Hoc Audits:** Catching schema, policy, or structural drift inside pre-commit hooks and pull-request checks prevents rework and production regressions.
-2. **Zero-Friction Local Execution Drives Adoption:** Tools modeled after [Astral Ruff](https://github.com/astral-sh/ruff) and [Astral uv](https://github.com/astral-sh/uv) succeed because developers can run them locally in milliseconds without cloud credentials.
-3. **Structured Machine Outputs Are Mandatory for Agents:** Emitting deterministic JSON and [SARIF v2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) allows both humans and automated coding agents to act on findings reliably.
-4. **Stdio MCP Transport Standardizes Tooling:** Exposing read-only or bounded tools via [Model Context Protocol](https://github.com/modelcontextprotocol/python-sdk) removes brittle CLI-scraping glue code.
-5. **Explicit Non-Goals Build Engineering Trust:** Documenting where a deterministic tool stops—and when to pair it with runtime telemetry, legal counsel, or full SaaS platforms—prevents misapplication.
-6. **Reproducible Provenance Lowers Audit Cost:** Versioned rules, deterministic sorting, and explicit digests streamline compliance and release verification.
+Mechanistic interpretability and inference-time alignment libraries—**TransformerLens**, **`steering-vectors`**, and **Representation Engineering (RepE)** toolkits—control LLM behavior by injecting steering vectors directly into PyTorch residual-stream activations during forward passes. They excel for open-weight research models when GPU access and internal layer hooks are available.
 
-## Primary Citations
+However, production agent pipelines frequently consume **closed-weight APIs** or run **offline CI gates** where PyTorch hooks cannot attach. `monosteer` fills that complementary surface layer: delivering deterministic, auditable concept projection, sycophancy polarity-inversion checks, MDL via-negativa diff gating, and Gram-Schmidt echo suppression with zero runtime dependencies and zero external Rust crates.
 
-1. **[Astral uv](https://github.com/astral-sh/uv)** — Fast Rust+Python CLI and packaging baseline.
-2. **[Astral Ruff](https://github.com/astral-sh/ruff)** — Sub-millisecond Rust linter/formatter UX.
-3. **[Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk)** — Stdio JSON-RPC 2.0 MCP server contract.
-4. **[LangGraph](https://github.com/langchain-ai/langgraph)** — Stateful multi-agent orchestration baseline.
-5. **[PyO3 / maturin](https://github.com/PyO3/pyo3)** — Rust-Python native extension interoperability.
-6. **[OWASP Top 10 / AppSec](https://owasp.org/)** — Static security and prompt-injection hygiene reference.
+---
 
-## Competitor Profiles
+## 2. Key Research Findings
 
-### 1. Ad-Hoc Shell / Python Scripts
-- **Strengths:** Zero onboarding cost for tiny checks; fully customizable.
-- **Weaknesses:** Poor error reporting, inconsistent exit codes, no structured schema/SARIF output, and high maintenance drift across teams.
+1. **Representation Engineering (RepE, Zou et al. 2023) demonstrates that high-level concepts map to linear directions in representation space.** Concepts such as honesty, sycophancy, and refusal can be measured and steered via PCA or contrastive activation differences rather than full weight fine-tuning.
+   - Source: https://arxiv.org/abs/2310.01405
+2. **Contrastive Activation Addition (ActAdd) enables inference-time behavior control without weight updates.** Adding a scaled steering vector to intermediate transformer layers shifts generation style or sentiment dynamically, proving the power of low-dimensional concept clamping.
+   - Source: https://arxiv.org/abs/2308.10248
+3. **TransformerLens is the standard PyTorch research library for residual-stream hook inspection.** Maintained for mechanistic interpretability, it provides clean caching and activation-patching primitives but requires PyTorch, open weights, and GPU/accelerator memory.
+   - Source: https://github.com/TransformerLensOrg/TransformerLens
+4. **`steering-vectors` streamlines contrastive vector extraction on Hugging Face causal LMs.** It reduces boilerplate for LLaMA/Mistral/Gemma activation steering, though it remains tied to open-weight PyTorch inference.
+   - Source: https://github.com/steering-vectors/steering-vectors
+5. **Sycophancy in RLHF-tuned LLMs leads models to flip verdicts under opposite user framing.** Testing paired `P` vs `not-P` framings deterministically exposes polarity-inversion failures that single-prompt evaluations miss—directly motivating `Sycophancy-Brake` (`sycophancy.py`).
+   - Source: https://arxiv.org/abs/2310.13548
+6. **Sparse feature steering workbenches and inference-time steering surveys highlight rapid growth in post-hoc control.** Open catalogs such as `Awesome-Activation-Steering` track dynamic steering methods complementing deterministic surface gates like `monosteer`.
+   - Source: https://github.com/jeewoo1025/Awesome-Activation-Steering
 
-### 2. Commercial SaaS Compliance / Quality Platforms
-- **Strengths:** Managed dashboards, RBAC, historical trend charts, and enterprise SLA support.
-- **Weaknesses:** Recurring subscription cost, data-egress concerns, slower feedback loops than local CLI gates, and opaque proprietary rule logic.
+---
 
-### 3. General-Purpose Frameworks & SDKs
-- **Strengths:** Broad ecosystem adoption and extensible building blocks for custom workflows.
-- **Weaknesses:** Require substantial boilerplate to achieve deterministic validation, strict exit codes, and audit-ready reporting.
+## 3. Competitor Profiles
 
-### 4. Manual Spreadsheet & PR Checklist Reviews
-- **Strengths:** Flexible for one-off qualitative assessments.
-- **Weaknesses:** Error-prone, unrepeatable, slow under high PR volume, and disconnected from source control history.
+### 3.1 TransformerLens (`TransformerLensOrg/TransformerLens`)
 
-### 5. `monosteer`
-- **Strengths:** Local-first deterministic execution, explicit rule contracts, CI-ready exit codes, and clean integration with modern developer and MCP workflows.
-- **Weaknesses:** Intentionally narrow scope; not a replacement for hosted multi-tenant dashboards or domain-specific runtime platforms.
+- **Architecture:** PyTorch mechanistic interpretability framework exposing residual-stream hooks and activation caches.
+- **Strengths:** Gold standard for activation patching, SAE research, and internal circuit analysis on open-weight transformers.
+- **Gaps vs `monosteer`:** Requires PyTorch, open model weights, and GPU resources; no MDL diff gate or multi-agent output orthogonalizer.
+- **Source:** https://github.com/TransformerLensOrg/TransformerLens
 
-## Competitive Comparison Matrix
+### 3.2 `steering-vectors` (`steering-vectors/steering-vectors`)
 
-| Dimension | **`monosteer`** | Ad-Hoc Scripts | Commercial SaaS | General Frameworks | Manual Checklists |
+- **Architecture:** Lightweight Python wrapper around Hugging Face `transformers` for training and injecting contrastive steering vectors.
+- **Strengths:** Clean API for applying steering vectors across GPT, LLaMA, Mistral, and Gemma models.
+- **Gaps vs `monosteer`:** Cannot inspect closed-weight API outputs or run as a zero-dependency Safe Rust CLI/MCP gate.
+- **Source:** https://github.com/steering-vectors/steering-vectors
+
+### 3.3 RepE / ActAdd Research Toolkits
+
+- **Architecture:** Contrastive pair extraction + PCA/mean-difference residual-stream addition during PyTorch generation.
+- **Strengths:** Direct white-box control over internal model representations (honesty, refusal, harmlessness).
+- **Gaps vs `monosteer`:** Requires white-box model access; does not gate code diffs (`via_negativa.py`) or orthogonalize multi-agent prose (`orthogonal.py`).
+- **Source:** https://arxiv.org/abs/2310.01405
+
+### 3.4 LLM-as-a-Judge Sidecars
+
+- **Architecture:** Secondary API model call grading outputs for drift, sycophancy, or redundancy.
+- **Strengths:** Flexible semantic judgment across arbitrary natural language.
+- **Gaps vs `monosteer`:** Stochastic, adds latency and API cost, requires network credentials, and cannot run deterministically offline.
+- **Source:** https://arxiv.org/abs/2310.13548
+
+---
+
+## 4. Multi-Dimensional Comparison Matrix
+
+| Dimension | `monosteer` | `TransformerLens` | `steering-vectors` | `RepE` Toolkits | LLM-as-a-Judge |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Local-First / Offline Execution | Yes | Yes | No | Partial | Yes |
-| Deterministic Exit Codes | Yes | Inconsistent | Via API | Custom | No |
-| Structured JSON / Machine Output | Yes | Ad-hoc | Yes | Custom | No |
-| Setup & Maintenance Overhead | Low | Medium | Medium | High | High |
-| Data Residency / Zero Egress | Yes | Yes | Vendor-hosted | Yes | Manual |
-| Reproducible Rule Logic | Yes | Fragile | Often opaque | Custom | Subjective |
-| CI / Pre-Commit Suitability | High | Medium | Medium | Medium | Low |
-| Hosted Dashboards / RBAC | No | No | Yes | No | No |
-| Agent / MCP Integration | Yes | No | Rarely | Partial | No |
+| **Deterministic & offline** | Yes | Yes (PyTorch) | Yes (PyTorch) | Yes (PyTorch) | No (API/stoch.) |
+| **Works on closed-weight APIs** | Yes | No | No | No | Yes |
+| **Sycophancy `P` vs `not-P` brake** | Built-in | Research hooks | Manual pairs | PCA vectors | Prompted |
+| **MDL via-negativa diff gate** | Built-in | No | No | No | No |
+| **Gram-Schmidt echo orthogonalizer** | Built-in | No | No | No | No |
+| **White-box residual-stream hooks** | No | Built-in | Built-in | Built-in | No |
+| **Stdio MCP server** | Built-in | No | No | No | Separate |
+| **Safe Rust zero-crate worker** | Yes | No | No | No | No |
+| **Runtime dependency footprint** | `0` (stdlib) | PyTorch/GPU | HF/PyTorch | PyTorch/GPU | API SDKs |
 
-## When to Choose Competitors Instead
+---
 
-- **Choose Commercial SaaS** when your organization requires a hosted multi-tenant dashboard, centralized RBAC, SOC 2 vendor portals, or 24/7 managed support out of the box.
-- **Choose General-Purpose Frameworks** when you are building a highly customized runtime application that extends beyond deterministic validation and CI gating.
-- **Choose Ad-Hoc Scripts** only for one-off migrations or throwaway prototypes where long-term repeatability and auditability do not matter.
-- **Choose Manual Review** for subjective design trade-offs, legal interpretation, or policy exceptions that cannot be encoded as deterministic rules.
+## 5. When Competitors Are Strictly Superior
 
-## Positioning Summary
+- Choose **TransformerLens** when performing white-box mechanistic interpretability, activation patching, or Sparse Autoencoder (SAE) research on open-weight transformers.
+- Choose **`steering-vectors`** when injecting contrastive steering vectors directly into Hugging Face causal LMs during inference.
+- Choose **RepE / ActAdd** when modifying internal residual-stream representations of self-hosted open-weight models.
+- Choose **LLM-as-a-Judge** when evaluating nuanced, open-ended semantic rubrics where API latency and stochasticity are acceptable.
 
-`monosteer` is best deployed as a fast, deterministic CI/CD and local developer guardrail—complementing rather than replacing runtime observability, human architectural review, and enterprise governance systems.
+---
 
-## Verification & Maintenance Notes
+## 6. Hybrid Alignment Stack
 
-- Revisit competitive profiles and primary standard references at each major release.
-- Keep README competitive matrix links synchronized with this document.
+1. Use **TransformerLens** or **`steering-vectors`** for white-box research and inference-time steering on self-hosted models.
+2. Run **`monosteer`** in CI/CD or over `monosteer-mcp` as a zero-dependency deterministic boundary gate covering concept drift (`project`), sycophancy (`sycophancy`), complexity bloat (`via-negativa`), and multi-agent echo (`orthogonal`).
 
-## Adoption & Migration Checklist
+---
 
-1. **Baseline Run:** Execute the CLI in read-only CI mode on one representative repository or fixture bundle.
-2. **Exit-Code Wiring:** Fail pull requests only on deterministic high-severity findings after resolving baseline drift.
-3. **Machine Output:** Enable JSON or SARIF v2.1.0 output for GitHub Code Scanning or automated agent triage.
-4. **MCP Integration:** Register the stdio MCP server where interactive agent workflows need deterministic checks.
-5. **Scope Review:** Confirm team leads have reviewed `When NOT to Use` so runtime/legal checks remain paired appropriately.
-6. **Version Pinning:** Pin the package version in CI lockfiles and review `CHANGELOG.md` before upgrading rulesets.
+## 7. Verification & Benchmark Posture
 
-## Risks & Trade-Offs
+`monosteer` publishes no fabricated competitor benchmarks. Local checks verify determinism, zero external Python/Rust dependencies, and 1:1 parity between `monosteer-worker` and pure-Python fallback.
 
-- Deterministic rule gates trade open-ended semantic flexibility for repeatability, speed, and zero-egress auditability.
-- Teams requiring hosted multi-tenant UIs should pair this tool with an internal portal or commercial SaaS dashboard.
+---
 
-## Summary Recommendation
+## 8. Verified Primary Sources
 
-- Deploy locally in developer pre-commit hooks and in CI/CD pull-request gates for fast, repeatable verification.
-- Pair with domain-specific runtime monitors or formal legal review when operating in regulated production environments.
+- https://arxiv.org/abs/2310.01405
+- https://arxiv.org/abs/2308.10248
+- https://arxiv.org/abs/2310.13548
+- https://github.com/TransformerLensOrg/TransformerLens
+- https://github.com/steering-vectors/steering-vectors
+- https://github.com/jeewoo1025/Awesome-Activation-Steering
+
+---
+
+## 9. Primitive-to-Failure-Mode Mapping
+
+| Primitive | Target Failure Mode | Mechanism |
+| :--- | :--- | :--- |
+| `Mono-Clamp` (`dictionary.py`) | Concept drift off empirical/security anchors | Sparse anchor vector projection |
+| `Sycophancy-Brake` (`sycophancy.py`) | Dual affirmation of `P` and `not-P` | Polarity-inversion pair check |
+| `Via-Negativa-Diff` (`via_negativa.py`) | Patch bloat and dead branches | MDL complexity delta gate |
+| `Cliche-Orthogonalizer` (`orthogonal.py`) | Multi-agent echo chamber | Gram-Schmidt residual norm |
+
+---
+
+## 10. Maintenance & Re-Evaluation Triggers
+
+- Re-evaluate this matrix when **TransformerLens**, **`steering-vectors`**, or **RepE** toolkits add zero-dependency CPU text/diff gates or Stdio MCP servers.
+- Re-check local `monosteer-worker` parity fixtures whenever Python, Rust, or concept dictionary schemas evolve.
+- Keep honest scope boundaries stating that white-box layer hooks belong in PyTorch-based interpretability libraries.
+- Re-verify `examples/quickstart.py` and `monosteer doctor --json` on each release.

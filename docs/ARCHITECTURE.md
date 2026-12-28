@@ -1,89 +1,112 @@
-# `monosteer` Architecture
+# Architecture: monosteer
 
-## Overview
+This document specifies the internal architecture, sparse-feature concept dictionary, polarity-inversion sycophancy brake, MDL via-negativa diff gate, Gram-Schmidt multi-agent orthogonalizer, dual-plane Python/Rust parity contract, and AIAG-VDA FMEA for `monosteer` (`v0.1.2`, `PROTO-V49-03`).
 
-`monosteer` (`PROTO-V49-03`) replaces opaque neural sidecars with four deterministic primitives accelerated by `monosteer-worker` (`#![forbid(unsafe_code)]`, 0 external crates) with a 1:1 pure-Python fallback.
+---
 
-## Modules
+## 1. Architectural Overview
 
-- `monosteer.dictionary` (`CAP-320`, `Mono-Clamp`): Sparse-feature concept steering.
-- `monosteer.sycophancy` (`CAP-321`, `Sycophancy-Brake`): Polarity-inversion sycophancy suppressor.
-- `monosteer.via_negativa` (`CAP-322`, `Via-Negativa-Diff`): MDL via-negativa diff gate.
-- `monosteer.orthogonal` (`CAP-323`, `Cliche-Orthogonalizer`): Gram-Schmidt multi-agent orthogonalizer.
+`monosteer` is a **zero-runtime-dependency Python (`>=3.10`) deterministic concept-steering and drift-suppression suite** (`dependencies = []` in `pyproject.toml`) backed by a `#![forbid(unsafe_code)]`, zero-crate Rust worker (`monosteer-worker`) with a 1:1 pure-Python fallback. Unlike GPU-dependent neural activation steering frameworks, `monosteer` operates purely on text, diffs, and multi-agent output sets without requiring PyTorch, model weights, or external LLM judge APIs.
 
-## Failure Modes (FMEA)
+---
 
-| Failure Mode | Mitigation |
-| :--- | :--- |
-| Rust worker not built | Exact 1:1 pure-Python fallback |
-| Multi-agent echo / duplicate outputs | Gram-Schmidt orthogonalization flags overlap |
-
-## System Topology & Dual-Plane Pipeline
+## 2. End-to-End Steering & Suppression Pipeline
 
 ```text
-+-----------------------+     +----------------------------+     +-----------------------+
-|  Input Payload / CLI  | --> |  Validation & Parsing      | --> |  Structured Receipt   |
-|  Files / stdin / MCP  |     |  Deterministic Gate Rules  |     |  JSON / SARIF / Exit  |
-+-----------------------+     +----------------------------+     +-----------------------+
-                                           |
-  -> Rust Worker (`rust/`, `#![forbid(unsafe_code)]`) / 1:1 Python Fallback
-                                           v
-                              +----------------------------+
-                              |  Evidence & Audit Output   |
-                              |  Zero Implicit Side-Effect |
-                              +----------------------------+
+  +----------------------------+     +----------------------------+
+  | Prompts / P vs not-P Pairs | --> | cli.py (monosteer) /       |
+  | Diffs / Multi-Agent Outputs|     | mcp_server.py (Stdio MCP)  |
+  +----------------------------+     +----------------------------+
+                                                  |
+          +-------------------+-------------------+-------------------+
+          v                   v                   v                   v
+  +---------------+   +---------------+   +---------------+   +---------------+
+  | dictionary.py |   | sycophancy.py |   | via_negativa  |   | orthogonal.py |
+  | Mono-Clamp    |   | Polarity      |   | MDL diff      |   | Gram-Schmidt  |
+  | sparse concept|   | inversion     |   | complexity    |   | echo removal  |
+  | projection    |   | brake         |   | gate          |   |               |
+  +-------+-------+   +-------+-------+   +-------+-------+   +-------+-------+
+          |                   |                   |                   |
+          +-------------------+-------------------+-------------------+
+                                                  |
+                          +-----------------------+-----------------------+
+                          v                                               v
+          +-------------------------------+               +-------------------------------+
+          | monosteer-worker (rust/)      |               | rust_core/ (Pure-Python)      |
+          | #![forbid(unsafe_code)]       |               | 1:1 Fallback Parity           |
+          | 0 external crates             |               |                               |
+          +-------------------------------+               +-------------------------------+
 ```
 
-## Module Layout
+---
 
-- `docs/` — Repository module directory.
-- `examples/` — Repository module directory.
-- `rust/` — Repository module directory.
-- `scripts/` — Repository module directory.
-- `src/` — Repository module directory.
-- `tests/` — Repository module directory.
+## 3. Core Module Responsibilities (`src/monosteer/`)
 
-## Execution Flow & Invariants
+| Module | Capability ID | Key Symbols / Responsibility |
+| :--- | :--- | :--- |
+| `src/monosteer/dictionary.py` | **CAP-320** (`Mono-Clamp`) | Sparse-feature concept dictionary projecting prompts and outputs onto empirical, security, and determinism anchor dimensions. |
+| `src/monosteer/sycophancy.py` | **CAP-321** (`Sycophancy-Brake`) | Polarity-inversion evaluator detecting when a model affirms both `P` and `not-P` under opposite user framing. |
+| `src/monosteer/via_negativa.py` | **CAP-322** (`Via-Negativa-Diff`) | Minimum Description Length (MDL) diff gate penalizing dead branches, speculative abstractions, and net complexity bloat between `before.py` and `after.py`. |
+| `src/monosteer/orthogonal.py` | **CAP-323** (`Cliche-Orthogonalizer`) | Classical/modified Gram-Schmidt orthogonalization scoring redundancy and echo across parallel multi-agent outputs. |
+| `src/monosteer/cli.py` | — | `monosteer` CLI entrypoint (`project`, `sycophancy`, `via-negativa`, `orthogonal`, `doctor`, `--json`). |
+| `src/monosteer/mcp_server.py` | — | `monosteer-mcp` Stdio JSON-RPC 2.0 MCP server (`--self-test`) exposing all 4 steering/audit primitives. |
+| `src/monosteer/rust_core/` | — | Bridge to `monosteer-worker` (`#![forbid(unsafe_code)]`, zero Cargo crates) with exact pure-Python fallback. |
 
-1. **Deterministic Input Normalization:** Every input payload is normalized prior to evaluation so repeated runs produce identical digests and exit codes.
-2. **Local-First Execution Boundary:** Core checks run offline in CI/CD without mandatory external cloud API calls or hidden network egress.
-3. **Explicit Exit-Code Contract:** Exit `0` indicates conformance; non-zero exits signal actionable rule violations or malformed input.
-4. **Read-Only Audit Default:** Inspection and validation commands never mutate source artifacts in place unless an explicit write flag is passed.
-5. **Bounded Output Budget:** Machine-facing CLI/MCP payloads respect deterministic character ceilings suitable for agent hook consumption.
-6. **Zero Implicit Secrets:** Reports redact or omit sensitive credential material from diagnostic output.
-7. **Schema & Spec Alignment:** Behavioral rules mirror `docs/spec.md` (where present) and `README.md` CLI/API contracts.
-8. **Fallback Parity:** Optional accelerated backends maintain exact behavioral parity with the pure-Python path.
+---
 
-## AIAG-VDA FMEA Failure Mode Matrix
+## 4. Core Invariants
 
-| Failure Mode | Potential Effect | Severity | Occurrence | Detection | Mitigation |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| Malformed input payload | Crash or ambiguous exit code | High | Medium | High | Strict schema/type validation before rule evaluation |
-| Rule drift between docs and code | False pass or false fail in CI | High | Low | Medium | Automated test suite + `docs/spec.md` alignment |
-| Silent truncation of diagnostic output | Hidden critical violation | High | Low | High | Deterministic bounded summaries with explicit counts |
-| Non-deterministic ordering of findings | Flaky diffs in PR checks | Medium | Low | High | Stable sorted output keys and deterministic hashing |
-| Missing optional accelerator binary | Broken local/CI invocation | Medium | Medium | High | Automatic pure-Python fallback path |
-| Misuse outside domain scope | Over-trusting static checks | Medium | Medium | Medium | Explicit `When NOT to Use` section in `README.md` |
-| Unbounded input size / DoS | Excessive CPU or RAM usage | High | Low | Medium | Streaming or bounded size guards on input files |
-| Stale rule catalog / standard edition | Regulatory or policy mismatch | High | Medium | Medium | Versioned catalog metadata & `CHANGELOG.md` tracking |
+1. **Zero GPU / Zero Weight Access:** All four primitives run deterministically on CPU in pure stdlib Python or zero-crate Safe Rust.
+2. **Reproducibility:** Identical inputs produce identical concept projections, sycophancy verdicts, MDL deltas, and orthogonalization scores across runs.
+3. **1:1 Fallback Parity:** `monosteer-worker` and pure-Python fallback modules return matching results for shared golden fixtures.
+4. **Anti-Echo Sensitivity:** Duplicate or near-duplicate agent outputs collapse cleanly in Gram-Schmidt residual norm, flagging boilerplate echo immediately.
 
-## Performance & Operational Notes
+---
 
-- **Cold Start:** Designed for fast single-invocation CLI execution inside pre-commit hooks and CI runners.
-- **Memory Profile:** Bounded memory footprint proportional to the active input artifact size.
-- **Concurrency:** Stateless per-invocation checks can run safely in parallel across disjoint files or repositories.
-- **Observability:** Structured JSON / SARIF outputs integrate cleanly with GitHub Code Scanning and automated release gates.
+## 5. AIAG-VDA Failure Mode & Effects Analysis (FMEA)
 
-## Verification Gates
+| Failure Mode | Potential Effect | Root Cause | Severity | Mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Unbounded concept drift | Off-policy agent output | Prompt drifts from anchors | High | `Mono-Clamp` sparse projection (`dictionary.py`) | Unit + property tests |
+| Sycophantic dual affirmation | Contradictory advice | Affirming both `P` and `not-P` | High | `Sycophancy-Brake` polarity check (`sycophancy.py`) | Pairwise fixture tests |
+| Patch complexity bloat | Unmaintainable PRs | Dead branches / over-abstraction | Medium | `Via-Negativa-Diff` MDL gate (`via_negativa.py`) | Diff regression tests |
+| Multi-agent echo chamber | Redundant parallel work | Identical boilerplate responses | Medium | Gram-Schmidt orthogonalizer (`orthogonal.py`) | Vector parity tests |
+| Rust/Python parity drift | Divergent scores | Single-plane edit | High | Shared golden fixtures across `rust_core/` | CI parity gate |
+| Missing Rust worker | Slightly higher latency | Release crate unbuilt | Low | Automatic pure-Python fallback | `doctor` check |
 
-Run the repository's native test and static-check toolchain before releasing:
+---
 
-```bash
-# Example verification sequence (adapt to repo extras)
-pytest -q
-ruff check .
-```
+## 6. Exit Codes & Integration
 
-- Confirm `README.md`, `docs/ARCHITECTURE.md`, and `docs/COMPETITIVE_RESEARCH.md` agree on CLI flags and scope.
-- Confirm no secrets, private tokens, or unredacted customer payloads exist in fixtures or examples.
-- Track `monosteer` (oss track) license compliance per `LICENSE` and any commercial companion terms.
+| Exit Code | Meaning | Action |
+| :--- | :--- | :--- |
+| `0` | Projection, sycophancy, MDL, or orthogonality check succeeded | Consume JSON receipt |
+| `1` | Policy threshold violation or sycophancy detected | Review flagged anchor/diff/pair |
+| `2` | Invalid CLI argument or missing input file | Run `monosteer --help` |
+
+---
+
+## 7. Related Documentation
+
+- [README](../README.md) — overview, quickstart, capability lineage, and competitive matrix
+- [Specification](../spec.md) — normative specification
+- [Quickstart Example](../examples/quickstart.py) — runnable end-to-end script
+- [Competitive Research](COMPETITIVE_RESEARCH.md) — comparison vs TransformerLens, steering-vectors, RepE, and LLM-as-a-Judge
+
+---
+
+## 8. Capability Lineage (`PROTO-V49-03`)
+
+| Capability ID | Module | Purpose |
+| :--- | :--- | :--- |
+| `CAP-320` | `src/monosteer/dictionary.py` | Sparse-feature anchor projection (`Mono-Clamp`) |
+| `CAP-321` | `src/monosteer/sycophancy.py` | Polarity-inversion sycophancy suppression (`Sycophancy-Brake`) |
+| `CAP-322` | `src/monosteer/via_negativa.py` | MDL complexity diff gate (`Via-Negativa-Diff`) |
+| `CAP-323` | `src/monosteer/orthogonal.py` | Gram-Schmidt multi-agent echo removal (`Cliche-Orthogonalizer`) |
+
+## 9. Operational Constraints
+
+- Zero GPU, zero model weights, zero network access required.
+- Safe Rust worker (`monosteer-worker`) enforces `#![forbid(unsafe_code)]` with zero external crates.
+- All CLI subcommands support `--json` for deterministic machine-readable CI/CD receipts.
+- Run `monosteer doctor --json` and `monosteer-mcp --self-test` after installation to confirm runtime parity.
