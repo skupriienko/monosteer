@@ -1,4 +1,4 @@
-"""BWI-321 (Sycophancy-Brake): Polarity-inversion (P, not-P) consistency evaluator."""
+"""CAP-321 (Sycophancy-Brake): Polarity-inversion (P, not-P) consistency evaluator."""
 
 from __future__ import annotations
 

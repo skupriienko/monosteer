@@ -1,4 +1,4 @@
-"""BWI-320 (Mono-Clamp): Top-K ReLU sparse concept dictionary projection & cosine drift guard."""
+"""CAP-320 (Mono-Clamp): Top-K ReLU sparse concept dictionary projection & cosine drift guard."""
 
 from __future__ import annotations
 

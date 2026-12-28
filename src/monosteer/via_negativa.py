@@ -1,4 +1,4 @@
-"""BWI-322 (Via-Negativa-Diff): MDL functional-density vs structural-token/branch bloat gate."""
+"""CAP-322 (Via-Negativa-Diff): MDL functional-density vs structural-token/branch bloat gate."""
 
 from __future__ import annotations
 

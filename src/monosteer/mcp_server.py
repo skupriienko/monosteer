@@ -36,7 +36,7 @@ MCP_TOOLS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "monosteer_lineage",
-        "description": "Return BWI-320..323 -> PROTO-V49-03 traceability lineage.",
+        "description": "Return CAP-320..323 -> PROTO-V49-03 traceability lineage.",
     },
     {
         "name": "monosteer_doctor",
@@ -98,9 +98,9 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return orthogonalize_outputs(items, min_novelty=min_novelty).to_dict()
 
     if name == "monosteer_lineage":
-        from . import BWI_LINEAGE
+        from . import CAPABILITY_LINEAGE
 
-        return dict(BWI_LINEAGE)
+        return dict(CAPABILITY_LINEAGE)
 
     if name == "monosteer_doctor":
         return {"version": __version__, **worker_status()}

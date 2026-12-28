@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from monosteer import (
-    BWI_LINEAGE,
+    CAPABILITY_LINEAGE,
     PolarityPair,
     detect_drift,
     evaluate_sycophancy,
@@ -11,12 +11,12 @@ from monosteer import (
 )
 
 
-def test_bwi_lineage_completeness() -> None:
-    assert BWI_LINEAGE["prototype"]["id"] == "PROTO-V49-03"
-    assert BWI_LINEAGE["BWI-320"]["module"] == "monosteer.dictionary"
-    assert BWI_LINEAGE["BWI-321"]["module"] == "monosteer.sycophancy"
-    assert BWI_LINEAGE["BWI-322"]["module"] == "monosteer.via_negativa"
-    assert BWI_LINEAGE["BWI-323"]["module"] == "monosteer.orthogonal"
+def test_capability_lineage_completeness() -> None:
+    assert CAPABILITY_LINEAGE["prototype"]["id"] == "PROTO-V49-03"
+    assert CAPABILITY_LINEAGE["CAP-320"]["module"] == "monosteer.dictionary"
+    assert CAPABILITY_LINEAGE["CAP-321"]["module"] == "monosteer.sycophancy"
+    assert CAPABILITY_LINEAGE["CAP-322"]["module"] == "monosteer.via_negativa"
+    assert CAPABILITY_LINEAGE["CAP-323"]["module"] == "monosteer.orthogonal"
 
 
 def test_dictionary_top_k_relu_and_drift() -> None:

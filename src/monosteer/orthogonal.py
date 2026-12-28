@@ -1,4 +1,4 @@
-"""BWI-323 (Cliche-Orthogonalizer): Gram-Schmidt sparse-vector orthogonalization."""
+"""CAP-323 (Cliche-Orthogonalizer): Gram-Schmidt sparse-vector orthogonalization."""
 
 from __future__ import annotations
 

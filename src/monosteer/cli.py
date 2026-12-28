@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from . import BWI_LINEAGE, __version__, mcp_server
+from . import CAPABILITY_LINEAGE, __version__, mcp_server
 from .dictionary import detect_drift, project_text
 from .orthogonal import orthogonalize_outputs
 from .rust_core import worker_status
@@ -70,7 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-novelty", type=float, default=0.25, help="Minimum novelty ratio to retain."
     )
 
-    sub.add_parser("lineage", parents=[common], help="Show BWI-320..323 -> PROTO-V49-03 lineage.")
+    sub.add_parser("lineage", parents=[common], help="Show CAP-320..323 -> PROTO-V49-03 lineage.")
     sub.add_parser("doctor", parents=[common], help="Inspect Python and Safe Rust worker health.")
     sub.add_parser("mcp", help="Run the Stdio JSON-RPC 2.0 MCP server.")
     return parser
@@ -84,7 +84,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return mcp_server.main([])
 
     if args.command == "lineage":
-        _emit(dict(BWI_LINEAGE), as_json=True)
+        _emit(dict(CAPABILITY_LINEAGE), as_json=True)
         return 0
 
     if args.command == "doctor":

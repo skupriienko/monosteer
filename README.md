@@ -37,14 +37,14 @@ monosteer doctor --json
 monosteer-mcp --self-test
 ```
 
-## BWI Lineage (`PROTO-V49-03`)
+## Capability Lineage (`PROTO-V49-03`)
 
-| BWI ID | Name | Tier | Module | Prototype |
+| Capability ID | Name | Tier | Module | Prototype |
 | :--- | :--- | :--- | :--- | :--- |
-| `BWI-320` | Mono-Clamp | `GREEN Top-5 ROI #3` | `monosteer.dictionary` | `PROTO-V49-03` |
-| `BWI-321` | Sycophancy-Brake | `BLUE` | `monosteer.sycophancy` | `PROTO-V49-03` |
-| `BWI-322` | Via-Negativa-Diff | `BLUE` | `monosteer.via_negativa` | `PROTO-V49-03` |
-| `BWI-323` | Cliche-Orthogonalizer | `BLUE` | `monosteer.orthogonal` | `PROTO-V49-03` |
+| `CAP-320` | Mono-Clamp | `GREEN Top-5 ROI #3` | `monosteer.dictionary` | `PROTO-V49-03` |
+| `CAP-321` | Sycophancy-Brake | `BLUE` | `monosteer.sycophancy` | `PROTO-V49-03` |
+| `CAP-322` | Via-Negativa-Diff | `BLUE` | `monosteer.via_negativa` | `PROTO-V49-03` |
+| `CAP-323` | Cliche-Orthogonalizer | `BLUE` | `monosteer.orthogonal` | `PROTO-V49-03` |
 
 ## Documentation & License
 

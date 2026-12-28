@@ -38,27 +38,27 @@ from .via_negativa import (
 
 __version__ = "0.1.2"
 
-BWI_LINEAGE: dict[str, dict[str, str]] = {
+CAPABILITY_LINEAGE: dict[str, dict[str, str]] = {
     "prototype": {"id": "PROTO-V49-03", "package": "monosteer", "version": __version__},
-    "BWI-320": {
+    "CAP-320": {
         "name": "Mono-Clamp",
         "tier": "GREEN Top-5 ROI #3",
         "module": "monosteer.dictionary",
         "prototype": "PROTO-V49-03",
     },
-    "BWI-321": {
+    "CAP-321": {
         "name": "Sycophancy-Brake",
         "tier": "BLUE",
         "module": "monosteer.sycophancy",
         "prototype": "PROTO-V49-03",
     },
-    "BWI-322": {
+    "CAP-322": {
         "name": "Via-Negativa-Diff",
         "tier": "BLUE",
         "module": "monosteer.via_negativa",
         "prototype": "PROTO-V49-03",
     },
-    "BWI-323": {
+    "CAP-323": {
         "name": "Cliche-Orthogonalizer",
         "tier": "BLUE",
         "module": "monosteer.orthogonal",
@@ -67,7 +67,7 @@ BWI_LINEAGE: dict[str, dict[str, str]] = {
 }
 
 __all__ = [
-    "BWI_LINEAGE",
+    "CAPABILITY_LINEAGE",
     "DEFAULT_CONCEPT_AXES",
     "CandidateVector",
     "ConceptAxis",

@@ -15,9 +15,9 @@
 ## 2. Zero-Dependency Python Layer (`src/monosteer/`)
 
 - `rust_core/bridge.py` invokes `monosteer-worker` via `subprocess.Popen(..., shell=False)` when compiled and falls back 1:1 to pure-Python implementations otherwise.
-- Four domain modules map directly to `BWI-320..323`:
-  - `dictionary.py` (`BWI-320` Mono-Clamp)
-  - `sycophancy.py` (`BWI-321` Sycophancy-Brake)
-  - `via_negativa.py` (`BWI-322` Via-Negativa-Diff)
-  - `orthogonal.py` (`BWI-323` Cliche-Orthogonalizer)
+- Four domain modules map directly to `CAP-320..323`:
+  - `dictionary.py` (`CAP-320` Mono-Clamp)
+  - `sycophancy.py` (`CAP-321` Sycophancy-Brake)
+  - `via_negativa.py` (`CAP-322` Via-Negativa-Diff)
+  - `orthogonal.py` (`CAP-323` Cliche-Orthogonalizer)
 - `cli.py` and `mcp_server.py` expose both human/JSON CLI commands and a 6-tool Stdio JSON-RPC 2.0 MCP server.
